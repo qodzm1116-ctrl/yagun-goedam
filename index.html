@@ -33,7 +33,7 @@ label{display:flex;justify-content:space-between;align-items:center;gap:12px;min
 #qm{position:absolute;right:76px;top:max(10px,env(safe-area-inset-top));z-index:3;display:grid;gap:6px;width:180px}
 #dnv{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;background:#1a0000e6;padding:24px}#dnt{font-size:48px;font-weight:700}
 .fl{display:grid;gap:4px;margin-top:12px}.fl label{border:0;min-height:0;font-size:14px;color:var(--dim)}.fl input{width:100%;min-height:48px;background:#0d0e0f;border:1px solid var(--line);border-radius:8px;padding:8px 14px;user-select:text;-webkit-user-select:text}#cd{text-transform:uppercase;letter-spacing:.15em}.er{color:#ff9c8c}.cd{font-size:44px;font-weight:700;letter-spacing:.15em;user-select:text;-webkit-user-select:text}
-</style></head><body>
+#it button{position:relative}#it small{position:absolute;left:0;right:0;bottom:0;background:#000c;color:#f0e8d6;font-size:12px;line-height:1.4;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head><body>
 <div id="v"><div id="w"><img id="im" alt="" draggable="false"><div id="ring" hidden></div></div><div id="dk" hidden></div><div id="dg"></div><div id="cap" role="status"></div>
 <div id="top"><button id="bH">힌트</button><button id="bM">메뉴</button><button id="bT" hidden>말하기</button></div><div id="fr" hidden></div><div id="qm" hidden></div>
 <div id="tn" hidden><div id="kb"><span>열쇠</span><div><i id="tP"></i></div><b id="tN">0%</b></div><button id="tK" class="main"><span>누르고 있으면 열쇠가 돌아가요</span></button><button id="tL"><span>누르고 있으면 뒤를 봐요</span></button></div></div>
@@ -72,9 +72,9 @@ function fit(){vw=$('v').clientWidth;vh=$('v').clientHeight;H=vh;if(G.c&&play)H=
 function clampPan(){panT=W<=vw?(vw-W)/2:cl(panT,vw-W,0);}
 function center(x=.5,now=true){panT=vw/2-x*W;clampPan();if(now)pan=panT;put()}
 function put(){$('w').style.transform=`translate(${pan}px,${(vh-H)/2}px)`;$('dk').style.setProperty('--x',pan+L.x*W+'px');$('dk').style.setProperty('--y',(vh-H)/2+L.y*H+'px')}
-function tip(b){const t=$('tip');if(!b||!play){t.hidden=true;return}t.textContent=NM[b.dataset.i];t.hidden=false;const q=b.getBoundingClientRect();t.style.left=cl(q.left+q.width/2-t.offsetWidth/2,8,innerWidth-t.offsetWidth-8)+'px';t.style.top=q.top-t.offsetHeight-10+'px'}
+function tip(b){const t=$('tip');if(!b||!play){t.hidden=true;return}t.textContent=NM[b.dataset.i]+(N.on?` (찾은 사람: ${N.own(b.dataset.i)})`:'');t.hidden=false;const q=b.getBoundingClientRect();t.style.left=cl(q.left+q.width/2-t.offsetWidth/2,8,innerWidth-t.offsetWidth-8)+'px';t.style.top=q.top-t.offsetHeight-10+'px'}
 function draw(){tip();show(pic());$('dk').hidden=!G.f.dark;$('ring').hidden=true;const ke=matchMedia('(hover:hover)').matches?' (Esc)':'';$('nav').textContent=G.c?'뒤로'+ke:G.v==='desk'?'문 쪽 보기':'책상 쪽 보기'+ke;$('tn').hidden=!(G.c==='knob'&&G.f.kn);
- $('it').innerHTML=G.inv.length?G.inv.map(k=>`<button data-i="${k}" class="${k===sel?'on':''}" aria-label="${NM[k]}"><img src="img/i_${k}.webp" alt=""></button>`).join(''):'<p>가방이 비어 있다</p>'}
+ $('it').innerHTML=G.inv.length?G.inv.map(k=>`<button data-i="${k}" class="${k===sel?'on':''}" aria-label="${NM[k]}"><img src="img/i_${k}.webp" alt="">${N.on?`<small>${esc2(N.own(k))}</small>`:''}</button>`).join(''):'<p>가방이 비어 있다</p>'}
 const save=()=>N.on?0:LS.set('yg2',G);
 async function fade(fn,ms=220){lock=true;$('blk').style.transition=`opacity ${ms}ms`;$('blk').style.opacity=1;await wait(ms+30);fn&&fn();$('blk').style.opacity=0;await wait(ms*.6);lock=false}
 async function flick(ts=[80,60,130]){let o=1;$('blk').style.transition='none';for(const t of ts){$('blk').style.opacity=o;o=o?.1:1;await wait(t)}$('blk').style.opacity=0}
@@ -126,7 +126,7 @@ V.addEventListener('pointerdown',e=>{if(e.target.closest('button')||lock||!play)
 const light=e=>{const[x,y]=at(e.clientX,e.clientY);L={x:cl(x,0,1),y:cl(y,0,1)}};
 V.addEventListener('pointermove',e=>{if(G.c==='knob'&&G.f.kn){V.style.cursor='pointer';return}if(!play||T.l)return;const ms=e.pointerType==='mouse';if(ms){if(G.f.dark)light(e);if(W>vw&&!P){const r=V.getBoundingClientRect();panT=-(W-vw)*cl(((e.clientX-r.left)/vw-.1)/.8,0,1)}const[x,y]=at(e.clientX,e.clientY);V.style.cursor=!e.target.closest('button')&&find(x,y)?'pointer':'default'}if(!P)return;P.m=Math.max(P.m,Math.hypot(e.clientX-P.x,e.clientY-P.y));if(G.f.dark&&P.touch){light(e);edge=e.clientX<vw*.2?1:e.clientX>vw*.8?-1:0;P.ex=e.clientX;P.ey=e.clientY}else{panT=P.p+e.clientX-P.x;clampPan();pan=panT;put()}});
 const up=e=>{edge=0;const q=P;P=null;if(!q||e.type==='pointercancel'||lock||!play||q.m>12)return;const[x,y]=at(e.clientX,e.clientY);act(x,y)};V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up);
-$('it').onclick=e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(!k||lock||!play)return;if(sel&&sel!==k&&[sel,k].sort().join()==='batt,torch')return combine();if(sel===k){sel=null;draw();return say(LOOK[k])}sel=k;A.click();draw();say(k==='torch'&&has('batt')?'손전등을 골랐다. 이제 <b>건전지</b>를 누르자.':k==='batt'&&has('torch')?'건전지를 골랐다. 이제 <b>손전등</b>을 누르자.':k==='lamp'?LOOK.lamp:`<b>${NM[k]}</b> 고름. 쓸 곳을 누르자.`)};
+$('it').onclick=e=>{const k=e.target.closest('[data-i]')?.dataset.i;if(!k||lock||!play)return;if(sel&&sel!==k&&[sel,k].sort().join()==='batt,torch')return combine();if(sel===k){sel=null;draw();return say(LOOK[k]+(N.on?`<br>찾은 사람: <b>${esc2(N.own(k))}</b>`:''))}sel=k;A.click();draw();say(k==='torch'&&has('batt')?'손전등을 골랐다. 이제 <b>건전지</b>를 누르자.':k==='batt'&&has('torch')?'건전지를 골랐다. 이제 <b>손전등</b>을 누르자.':k==='lamp'?LOOK.lamp:`<b>${NM[k]}</b> 고름. 쓸 곳을 누르자.`)};
 $('it').addEventListener('pointerover',e=>e.pointerType!=='touch'&&tip(e.target.closest('[data-i]')));$('it').addEventListener('pointerleave',()=>tip());$('it').addEventListener('focusin',e=>e.target.matches(':focus-visible')&&tip(e.target.closest('[data-i]')));$('it').addEventListener('focusout',()=>tip());
 $('nav').onclick=async()=>{if(lock||!play)return;if(G.c)return go(null);A.step(.5);setTimeout(()=>A.step(.4),260);await fade(()=>{G.v=G.v==='desk'?'door':'desk';fit();draw();center(G.v==='door'?.58:.45);if(G.f.dark)L={x:.5,y:.5}});if(G.v==='door'&&G.f.given&&!G.f.gone){G.f.gone=1;say('외투가 없어졌다. 옷걸이가 아직 흔들린다.','삐걱')}save()};
 /* ---------- 시간 ---------- */
@@ -156,7 +156,8 @@ const esc2=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const N={on:false,code:'',id:'',name:'',r:{},seen:{},sent:{},k:0,ks:0,kt:0,ps:'',pt:0,dn:0,mi:0,mt:0,idle:Date.now(),busy:false,mk:{},res:0,bad:0,
  req:(p,m='GET',b)=>fetch(DBU+N.code+(p?'/'+p:'')+'.json',{method:m,body:b===undefined?undefined:JSON.stringify(b),keepalive:m!=='GET'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),
  fr(){const n=Date.now();return Object.entries(N.r.p||{}).filter(([i,p])=>i!==N.id&&p&&n-(N.seen[i]||0)<14000).map(([i,p])=>({i,...p}))},
- who:i=>i===N.id?N.name:esc2((N.r.p?.[i]||{}).n||'친구'),
+ who:i=>esc2(i===N.id?N.name:(N.r.p?.[i]||{}).n||N.nm[i]||'친구'),
+ nm:{},own(k){const f=k==='lamp'?'mix':k,i=N.r.f?.[f]||(G.f[f]?N.id:'');if(i&&N.r.p?.[i]?.n)N.nm[i]=N.r.p[i].n;return i===N.id?N.name:N.nm[i]||'친구'},
  watch:()=>N.fr().some(p=>p.lk&&p.c==='knob'&&!p.dn),
  sum:()=>Math.min(1,Object.entries(N.r.k||{}).reduce((a,[i,v])=>a+(i===N.id?0:+v||0),N.k)),
  inv(){const f=G.f,o=[];if(f.skey&&!f.open)o.push('skey');if(f.torch&&!f.mix&&!f.dark)o.push('torch');if(f.batt&&!f.mix&&!f.dark)o.push('batt');if(f.mix||f.dark)o.push('lamp');if(f.card&&!f.given)o.push('card');if(f.dkey&&!f.kn)o.push('dkey');return o},
@@ -178,7 +179,7 @@ const N={on:false,code:'',id:'',name:'',r:{},seen:{},sent:{},k:0,ks:0,kt:0,ps:''
   for(const k of nw)if(k!=='dark')N.flag(k);G.inv=N.inv();if(sel&&!has(sel))sel=null;
   if(nw.includes('kn')&&G.c==='knob')turn0();
   if(nw.includes('dark')){N.busy=lock=true;T.k=T.l=false;await flick([60,90,50,140,80]);A.low();vib(200);$('blk').style.opacity=1;say('정전이다.',`${w}의 손전등이 켜지는 소리`);await wait(1300);N.flag('dark');G.inv=N.inv();G.c=null;fit();draw();center(G.v==='desk'?.5:.6);L={x:.5,y:.45};$('blk').style.transition='opacity .5s';$('blk').style.opacity=0;lock=N.busy=false;return say('손전등이 비추는 곳만 보인다. <b>책상 밑</b>에서 소리가 났다.','바닥을 긁는 소리',8)}
-  draw();const m=nw.filter(k=>FM[k]).pop();if(m){A.pick();say(`${w}: ${FM[m]}`)}},
+  draw();const m=nw.filter(k=>FM[k]);if(m.length){A.pick();say(m.slice(-3).map(k=>`<b>${N.who(f[k])}</b>: ${FM[k]}`).join('<br>'),'',6)}},
  down(){if(!N.fr().some(p=>!p.dn&&!p.aw))return;N.dn=Date.now();lock=true;T.k=T.h=false;$('dnv').hidden=false},
  wake(q){if(!N.dn)return;N.dn=0;$('dnv').hidden=true;lock=false;if(!q){turn0();say('정신을 차렸다.','',4)}},
  ui(){$('fr').hidden=$('bT').hidden=!play;if(!play){$('qm').hidden=true;return}$('fr').style.bottom=G.c==='knob'&&G.f.kn?'132px':'10px';
@@ -188,6 +189,7 @@ const N={on:false,code:'',id:'',name:'',r:{},seen:{},sent:{},k:0,ks:0,kt:0,ps:''
   for(const k of SY)if(G.f[k]&&!N.sent[k]){N.sent[k]=1;if(!N.r.f?.[k])N.req('f/'+k,'PUT',N.id).catch(()=>{setTimeout(()=>{if(N.on&&!N.r.f?.[k])N.sent[k]=0},1500)})}
   const m=JSON.stringify(N.me());if((m!==N.ps&&n-N.pt>250)||n-N.pt>4000){N.ps=m;N.pt=n;N.req('p/'+N.id,'PUT',{...N.me(),t:{'.sv':'timestamp'}}).catch(()=>{})}
   if(N.k!==N.ks&&n-N.kt>350){N.kt=n;N.ks=N.k;N.req('k/'+N.id,'PUT',+N.k.toFixed(3)).catch(()=>{N.ks=-1})}
+  for(const i in N.r.p||{})if(N.r.p[i]?.n)N.nm[i]=N.r.p[i].n;
   for(const p of N.fr())if(p.mt!==N.mk[p.i]){N.mk[p.i]=p.mt;if(p.mt&&play){A.click();say(`<b>${esc2(p.n)}</b>: ${QM[p.mi]||''}`,'',5)}}
   if(N.dn){const r=N.r.r?.[N.id];if(r&&r!==N.res){N.res=r;N.wake()}else if(n-N.dn>20000||(n-N.dn>2500&&!N.fr().some(p=>!p.dn&&!p.aw)))N.wake()}else if(N.r.r?.[N.id])N.res=N.r.r[N.id];
   if(N.bad&&n-N.bad>4000&&play&&ct<=0)say('인터넷이 끊겼다. 다시 연결하는 중이다.');
